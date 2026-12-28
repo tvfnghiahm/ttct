@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Thông tin cư trú</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        :root {
+            --ink: #302e2b;
+            --muted: #77736e;
+            --line: #e3dfda;
+            --accent: #16736a;
+            --bg: #f3f0ec
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+            color: var(--ink);
+            background: var(--bg)
+        }
+
+        header {
+            max-width: 1150px;
+            margin: auto;
+            padding: 32px 24px 18px
+        }
+
+        header h1 {
+            margin: 0 0 5px;
+            font-size: clamp(22px, 4vw, 30px);
+            letter-spacing: -.5px
+        }
+
+        header p {
+            margin: 0;
+            color: var(--muted)
+        }
+
+        main {
+            max-width: 1150px;
+            margin: 0 auto;
+            padding: 0 24px 48px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+            gap: 24px;
+            align-items: start
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 4px 20px #20354c0a
+        }
+
+        h2 {
+            margin: 0;
+            font-size: 20px
+        }
+
+        h3 {
+            font-size: 15px;
+            margin: 24px 0 12px;
+            color: var(--accent)
+        }
+
+        .fields {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px
+        }
+
+        label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 14px;
+            color: #445566;
+            font-weight: 600;
+            min-width: 0
+        }
+
+        label.full {
+            grid-column: 1/-1
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            min-width: 0;
+            border: 1px solid #ced9e1;
+            background: #fff;
+            border-radius: 9px;
+            padding: 10px 12px;
+            color: var(--ink);
+            font: inherit;
+            font-size: 16px;
+            outline: none
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px #16736a1b
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 72px
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 22px
+        }
+
+        button {
+            border: 0;
+            border-radius: 10px;
+            padding: 11px 15px;
+            font: inherit;
+            font-weight: 650;
+            cursor: pointer
+        }
+
+        button.primary {
+            background: var(--accent);
+            color: white
+        }
+
+        button.secondary {
+            background: #e8eff2;
+            color: #344454
+        }
+
+        button:hover {
+            filter: brightness(.96)
+        }
+
+        button:focus-visible {
+            outline: 3px solid #9ac9c2;
+            outline-offset: 3px
+        }
+
+        .preview-panel {
+            padding: 24px;
+            position: sticky;
+            top: 18px
+        }
+
+        .preview-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px
+        }
+
+        .preview-head span {
+            font-size: 13px;
+            color: var(--muted)
+        }
+
+        .canvas-wrap {
+            background: #ede9e4;
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            justify-content: center
+        }
+
+        canvas {
+            display: block;
+            max-width: 100%;
+            width: 390px;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #14293320;
+            background: #fff
+        }
+
+        .preview-panel button {
+            width: 100%
+        }
+
+        .note {
+            font-size: 13px;
+            color: var(--muted);
+            margin: 13px 0 0
+        }
+
+        #status {
+            font-size: 14px;
+            color: var(--accent);
+            min-height: 21px;
+            margin: 8px 0 0
+        }
+
+        @media(max-width:760px) {
+            main {
+                grid-template-columns: 1fr;
+                padding: 0 14px 30px;
+                gap: 16px
+            }
+
+            header {
+                padding: 22px 14px 16px
+            }
+
+            .panel {
+                padding: 18px
+            }
+
+            .preview-panel {
+                position: static
+            }
+        }
+
+        @media(max-width:400px) {
+            .fields {
+                grid-template-columns: 1fr
+            }
+
+            .canvas-wrap {
+                padding: 8px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Thông tin cư trú</h1>
+    </header>
+    <main>
+        <section class="panel">
+            <h2>Thông tin nhập liệu</h2>
+            <form id="profile" autocomplete="off">
+                <h3>Thanh trạng thái mobile</h3>
+                <div class="fields">
+                    <label>Mạng di động<select name="network">
+                            <option>5G</option>
+                            <option>4G</option>
+                            <option>LTE</option>
+                        </select></label>
+                    <label>Mức pin mô phỏng (%)<input name="battery" type="number" min="0" max="100"
+                            value="100"></label>
+                </div>
+                <h3>Thông tin cá nhân</h3>
+                <div class="fields">
+                    <label class="full">Họ và tên<input name="name" maxlength="100" required></label>
+                    <label>Số định danh<input name="id" maxlength="40"></label>
+                    <label>Giới tính<select name="gender">
+                            <option>Nam</option>
+                            <option>Nữ</option>
+                            <option>Khác</option>
+                            <option>Không cung cấp</option>
+                        </select></label>
+                    <label>Ngày sinh<input name="birth" type="date"></label>
+                    <label>Dân tộc<input name="ethnicity" maxlength="60"></label>
+                    <label>Tôn giáo<input name="religion" maxlength="60"></label>
+                    <label>Quốc tịch<input name="nationality" maxlength="60"></label>
+                    <label class="full">Quê quán<textarea name="hometown" maxlength="250"></textarea></label>
+                    <label class="full">Trạng thái công dân<select name="state">
+                            <option>Còn sống</option>
+                            <option>Đã chết</option>
+                        </select></label>
+                </div>
+                <h3>Thông tin cư trú</h3>
+                <div class="fields">
+                    <label class="full">Nơi thường trú<textarea name="permanent" maxlength="250"></textarea></label>
+                    <label class="full">Nơi tạm trú<textarea name="temporary" maxlength="250"></textarea></label>
+                    <label class="full">Nơi ở hiện tại<textarea name="current" maxlength="250"></textarea></label>
+                </div>
+                <div class="actions">
+                    <button type="button" class="secondary" id="reset">Điền dữ liệu mẫu</button>
+                    <button type="button" class="secondary" id="clear">Xóa nội dung</button>
+                </div>
+            </form>
+        </section>
+        <section class="panel preview-panel">
+            <div class="preview-head">
+                <h2>Xem trước</h2><span>Tự động cập nhật</span>
+            </div>
+            <div class="canvas-wrap"><canvas id="preview" role="img"
+                    aria-label="Hồ sơ cư trú minh họa, không phải giấy tờ chính thức"></canvas></div>
+            <div class="actions"><button type="button" class="primary" id="download">Tải ảnh PNG</button></div>
+            <p id="status" aria-live="polite"></p>
+        </section>
+    </main>
+    <script>
+        'use strict';
+        const form = document.getElementById('profile');
+        const canvas = document.getElementById('preview');
+        const ctx = canvas.getContext('2d');
+        const status = document.getElementById('status');
+        const defaults = {
+            network: '5G', battery: '100', name: 'NGUYỄN VĂN MẪU', id: 'DEMO-0001', gender: 'Nam', birth: '1998-04-15',
+            ethnicity: 'Kinh', religion: 'Không', nationality: 'Việt Nam', hometown: 'Phường Minh Họa, Thành phố Mẫu',
+            state: 'Còn sống', permanent: 'Số 01, đường Ví Dụ, Phường Minh Họa', temporary: '', current: ''
+        };
+        const W = 390, SCALE = 3, PAD = 20;
+        const COLORS = {ink: '#302d29', muted: '#85807b', line: '#e9e6e3', accent: '#16736a', soft: '#e8f4f1', bg: '#f3efeb'};
+        function getData() {
+            return Object.fromEntries(new FormData(form));
+        }
+        function dateText(value) {
+            if (!value) return '';
+            const parts = value.split('-');
+            return parts.length === 3 ? parts.reverse().join('-') : value;
+        }
+        function font(size, weight = 400) {ctx.font = weight + ' ' + size + 'px Arial, sans-serif';}
+        function lines(text, maxWidth) {
+            const result = [];
+            for (const paragraph of String(text).split(/\r?\n/)) {
+                let line = '';
+                for (const char of paragraph) {
+                    if (ctx.measureText(line + char).width > maxWidth && line) {
+                        const split = line.lastIndexOf(' ');
+                        if (split > 0) {result.push(line.slice(0, split)); line = line.slice(split + 1) + char;}
+                        else {result.push(line); line = char;}
+                    } else line += char;
+                }
+                result.push(line.trim());
+            }
+            return result.length ? result : [''];
+        }
+        function drawText(text, x, y, size, color, weight = 400, align = 'left') {
+            font(size, weight); ctx.fillStyle = color; ctx.textBaseline = 'top'; ctx.textAlign = align; ctx.fillText(text, x, y);
+        }
+        function rect(x, y, w, h, fill) {ctx.fillStyle = fill; ctx.fillRect(x, y, w, h);}
+        function rounded(x, y, w, h, r, fill, stroke) {
+            ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+            if (fill) {ctx.fillStyle = fill; ctx.fill();}
+            if (stroke) {ctx.strokeStyle = stroke; ctx.lineWidth = 1.25; ctx.stroke();}
+        }
+        function statusBar(data) {
+            rect(0, 0, W, 42, COLORS.bg);
+            const now = new Intl.DateTimeFormat('vi-VN', {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(new Date());
+            drawText(now, 22, 14, 15, COLORS.ink, 700);
+            const battery = Math.max(0, Math.min(100, Number(data.battery) || 0));
+            const network = data.network || '5G';
+            const bx = 342, by = 13.5, bw = 25, bh = 13;
+            // Group the indicators tightly and align them optically along the same centre.
+            font(14, 500);
+            const networkWidth = ctx.measureText(network).width;
+            const networkRight = bx - 7;
+            const signalLeft = networkRight - networkWidth - 29;
+            const base = 27;
+            [5, 8, 11, 14].forEach((h, i) => rounded(signalLeft + i * 5.6, base - h, 4.1, h, 1.1, '#252525'));
+            drawText(network, networkRight, 13.5, 14, '#252525', 500, 'right');
+            rounded(bx, by, bw, bh, 3.4, null, '#343434');
+            rounded(bx + bw + 1, by + 4.1, 2, bh - 8.2, 1, '#343434');
+            if (battery > 0) rounded(bx + 2, by + 2, Math.max(1, (bw - 4) * battery / 100), bh - 4, 1.6, battery <= 20 ? '#b85d43' : '#252525');
+        }
+        function render() {
+            const data = getData();
+            const groups = [
+                ['Thông tin cá nhân', [
+                    ['Họ và tên', data.name], ['Số định danh', data.id], ['Giới tính', data.gender],
+                    ['Ngày sinh', dateText(data.birth)], ['Dân tộc', data.ethnicity], ['Tôn giáo', data.religion],
+                    ['Quốc tịch', data.nationality], ['Quê quán', data.hometown], ['Trạng thái công dân', data.state]]],
+                ['Thông tin cư trú', [
+                    ['Nơi thường trú', data.permanent], ['Nơi tạm trú', data.temporary], ['Nơi ở hiện tại', data.current]]]
+            ];
+            // Calculate row heights from wrapped text before allocating the canvas.
+            const layouts = groups.map(([heading, rows]) => ({
+                heading, rows: rows.map(([label, value]) => {
+                    font(14); const left = lines(label, 135);
+                    font(15, 500); const right = lines(String(value ?? '').trim(), 188);
+                    return {left, right, height: Math.max(46, Math.max(left.length, right.length) * 19 + 24)};
+                })
+            }));
+            const contentTop = 42 + 57 + 4;
+            const H = contentTop + layouts.reduce((n, g) => n + 48 + g.rows.reduce((sum, r) => sum + r.height, 0) + 14, 0) + 74;
+            canvas.width = W * SCALE; canvas.height = H * SCALE;
+            ctx.scale(SCALE, SCALE);
+            rect(0, 0, W, H, '#fff');
+            statusBar(data);
+            rect(0, 42, W, 57, COLORS.bg);
+            ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.beginPath(); ctx.moveTo(27, 62); ctx.lineTo(19, 70); ctx.lineTo(27, 78); ctx.stroke();
+            drawText('Thông tin cư trú', 43, 59, 22, COLORS.ink, 700);
+            let y = contentTop;
+            for (const group of layouts) {
+                rect(0, y, W, 42, COLORS.bg);
+                drawText(group.heading, PAD, y + 12, 17, COLORS.ink, 700);
+                ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
+                ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                ctx.beginPath();
+                ctx.moveTo(W - PAD - 14, y + 18);
+                ctx.lineTo(W - PAD - 7, y + 25);
+                ctx.lineTo(W - PAD, y + 18);
+                ctx.stroke();
+                y += 48;
+                for (const row of group.rows) {
+                    const ly = y + (row.height - row.left.length * 19) / 2 + 2;
+                    const ry = y + (row.height - row.right.length * 19) / 2 + 2;
+                    row.left.forEach((line, i) => drawText(line, PAD, ly + i * 19, 14, COLORS.muted));
+                    row.right.forEach((line, i) => drawText(line, W - PAD, ry + i * 19, 15, COLORS.ink, 500, 'right'));
+                    rect(PAD, y + row.height - 1, W - 2 * PAD, 1, COLORS.line);
+                    y += row.height;
+                }
+                y += 14;
+            }
+            rect(0, H - 32, W, 32, '#fff');
+            rounded(W / 2 - 60, H - 14, 120, 5, 2.5, '#302d29');
+            canvas.setAttribute('aria-label', 'Hồ sơ minh họa DEMO. ' + groups.flatMap(g => g[1]).map(([k, v]) => k + ': ' + (v || 'chưa nhập')).join('. '));
+        }
+        function fillSample() {Object.entries(defaults).forEach(([key, value]) => {form.elements[key].value = value;}); render(); status.textContent = '';}
+        function uppercaseName() {
+            const input = form.elements.name;
+            const start = input.selectionStart, end = input.selectionEnd;
+            const value = input.value;
+            input.value = value.toLocaleUpperCase('vi-VN');
+            input.setSelectionRange(value.slice(0, start).toLocaleUpperCase('vi-VN').length, value.slice(0, end).toLocaleUpperCase('vi-VN').length);
+        }
+        form.addEventListener('input', event => {
+            if (event.target === form.elements.name && !event.isComposing) uppercaseName();
+            status.textContent = ''; render();
+        });
+        form.elements.name.addEventListener('compositionend', () => {uppercaseName(); status.textContent = ''; render();});
+        form.addEventListener('change', render);
+        form.addEventListener('submit', e => e.preventDefault());
+        document.getElementById('reset').addEventListener('click', fillSample);
+        document.getElementById('clear').addEventListener('click', () => {
+            for (const el of form.elements) {if (el.matches('input,textarea')) el.value = ''; else if (el.matches('select')) el.selectedIndex = el.options.length - 1;}
+            status.textContent = ''; render();
+        });
+        document.getElementById('download').addEventListener('click', () => {
+            render();
+            canvas.toBlob(blob => {
+                if (!blob) {status.textContent = 'Không thể xuất ảnh. Vui lòng thử lại.'; return;}
+                const url = URL.createObjectURL(blob), a = document.createElement('a');
+                a.href = url; a.download = 'ho-so-cu-tru-demo.png'; document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 3000);
+                status.textContent = 'Đã tạo ảnh PNG.';
+            }, 'image/png');
+        });
+        fillSample();
+        setInterval(render, 15000);
+    </script>
+</body>
+
+</html>
